@@ -1,20 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'screens/home_screen.dart';
 import 'screens/favorites_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/registration_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/firebase_articles_screen.dart';
 import 'providers/weather_provider.dart';
 import 'providers/meals_provider.dart';
+import 'providers/auth_provider.dart';
+import 'providers/articles_provider.dart';
 import 'ui/home_page.dart';
 import 'ui/meals_page.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => WeatherProvider()),
         ChangeNotifierProvider(create: (_) => MealsProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ArticlesProvider()),
       ],
       child: const MainApp(),
     ),
@@ -64,8 +79,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const FavoritesScreen(),
     HomePage(),
     const MealsPage(),
+    const FirebaseArticlesScreen(),
     const SettingsScreen(),
-    const RegistrationScreen(),
+    const LoginScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -101,12 +117,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Meals',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.article),
+            label: 'Firebase',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.settings),
             label: 'Settings',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_add),
-            label: 'Register',
+            icon: Icon(Icons.person),
+            label: 'Auth',
           ),
         ],
         currentIndex: _selectedIndex,
